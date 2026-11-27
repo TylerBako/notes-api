@@ -12,6 +12,12 @@ const noteSchema = z.object({
   tag: z.enum(["important", "general", "todo"]).default("general"),
 });
 
+const updateNoteSchema = z.object({
+  title: z.string().min(1).optional(),
+  body: z.string().min(1).optional(),
+  tag: z.enum(["important", "general", "todo"]).optional()
+});
+
 app.get("/notes", async (req, res) => {
   const getNote = await prisma.notes.findMany();
   res.json(getNote);
@@ -46,10 +52,42 @@ app.post("/notes", async (req, res) => {
       details: `${issue.path.join(".")}: ${issue.message}`,
     });
   }
+
   const note = await prisma.notes.create({ data: result.data });
 
   res.status(201).json(note);
 });
+
+app.patch("/notes/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if(!Number.isInteger(id)) {
+    return res.status(400).json({ error: "id needs to be a number", details: "Unable to update note at that id" })
+  }
+
+  const result = updateNoteSchema.safeParse(req.body)
+  if(!result.success) {
+    const issue = result.error.issues[0];
+
+    return res.status(400).json({
+      error: "No note to update",
+      details: `${issue.path.join(".")}: ${issue.message}`
+    });
+  }
+
+  if(Object.keys(result.data).length === 0) {
+    return res.status(400).json({error: "Nothing to update", details: "Invalid note"})
+  }
+
+  const existingNote = await prisma.notes.findUnique({where: { id }})
+
+
+  if(existingNote === null) {
+    return res.status(404).json({error: "No existing note",  details: `There is no existing note at ${id}`})
+  }
+   const updatedNote = await prisma.notes.update({where: { id }, data: result.data})
+   res.json(updatedNote);
+ })
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
