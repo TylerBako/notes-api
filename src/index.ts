@@ -89,6 +89,27 @@ app.patch("/notes/:id", async (req, res) => {
    res.json(updatedNote);
  })
 
+
+ app.delete("/notes/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if(!Number.isInteger(id)) {
+    return res.status(400).json({error: "id needs to be a number", details: "Unable to delete note at that id"})
+  }
+
+  const existingNote = await prisma.notes.findUnique({where: {id}})
+
+  if(existingNote === null) {
+    return res.status(404).json({error: "No existing note", details: `There is no existing note at ${id}`})
+  }
+
+  await prisma.notes.delete({where: { id }});
+
+  res.status(204).send()
+ })
+
+
+
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
 });
