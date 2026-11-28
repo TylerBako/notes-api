@@ -9,3 +9,17 @@ describe('GET /notes', () => {
          expect(Array.isArray(res.body)).toBe(true)
     })
 })
+
+describe("GET /notes/:id", () => {
+      it("returns a 404 when the note doesn't exist", async () => {
+        const res = await request(app).get("/notes/999999")
+        expect(res.status).toBe(404)
+        expect(res.body.error).toBe("No note was found")
+    })
+
+    it("returns 400 when the id isn't a whole number", async () => {
+        const res = await request(app).get("/notes/banana")
+        expect(res.status).toBe(400)
+        expect(res.body.error).toBe("Incorrect format")
+    })
+})
