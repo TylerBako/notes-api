@@ -55,4 +55,17 @@ it("updates only the fields you send", async () => {
     expect(res.body.tag).toBe("important");
     expect(res.body.title).toBe("Original");
 })
+
+it("Returns 400 when there is nothing to update", async () => {
+    const note = await prisma.notes.create({ data: {title: "Test 2", body: "Text"}});
+    const res = await request(app).patch(`/notes/${note.id}`).send({});
+    expect(res.status).toBe(400)
+    expect(res.body.error).toBe("Nothing to update")
+})
+
+it("Returns 404 as the note doesn't exist", async () => {
+    const res = await request(app).patch("/notes/999999").send({title: "x"})
+    expect(res.status).toBe(404)
+    expect(res.body.error).toBe("No existing note")
+})
 })
