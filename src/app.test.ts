@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { app } from "./app.js";
+import { beforeEach } from "vitest";
+import { prisma } from "./prisma.js"
+
+beforeEach(async () =>  {
+    await prisma.notes.deleteMany();
+})
+
 
 describe('GET /notes', () => {
     it("returns 200 and an array of notes", async () => {
@@ -21,5 +28,21 @@ describe("GET /notes/:id", () => {
         const res = await request(app).get("/notes/banana")
         expect(res.status).toBe(400)
         expect(res.body.error).toBe("Incorrect format")
+    })
+})
+
+
+describe("POST /notes", () => {
+    it("returns a 201 when it posts successfully", async () => {
+        const res= await request(app).post("/notes").send({ title: "Test", body: "Hello"})
+        expect(res.status).toBe(201)
+        expect(res.body.title).toBe("Test")
+        expect(res.body.tag).toBe("general")
+    })
+
+    it("Returns a 400  when the title is missing", async () => {
+        const res = await request(app).post("/notes").send({body: "Hello"})
+        expect(res.status).toBe(400)
+        expect(res.body.error).toBe("Invalid note")
     })
 })
