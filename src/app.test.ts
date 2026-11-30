@@ -46,3 +46,13 @@ describe("POST /notes", () => {
         expect(res.body.error).toBe("Invalid note")
     })
 })
+
+describe("PATCH /notes/:id", () => {
+it("updates only the fields you send", async () => {
+    const note = await prisma.notes.create({ data: {title: "Original", body: "Text"}});
+    const res = await request(app).patch(`/notes/${note.id}`).send({tag: "important"})
+    expect(res.status).toBe(200);
+    expect(res.body.tag).toBe("important");
+    expect(res.body.title).toBe("Original");
+})
+})
