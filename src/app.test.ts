@@ -69,3 +69,19 @@ it("Returns 404 as the note doesn't exist", async () => {
     expect(res.body.error).toBe("No existing note")
 })
 })
+
+describe("DELETE /notes/:id", () => {
+    it("Returns 204 when it deletes a note", async () => {
+        const note = await prisma.notes.create({ data: {title: "Delete test", body: "Test text"}});
+        const res = await request(app).delete(`/notes/${note.id}`)
+        expect(res.status).toBe(204)
+        const check = await request(app).get(`/notes/${note.id}`)
+        expect(check.status).toBe(404)
+    })
+
+    it("Returns 404 when the note doesn't exist", async () => {
+        const res = await request(app).delete("/notes/999999")
+        expect(res.status).toBe(404)
+        expect(res.body.error).toBe("No existing note");
+    })
+})
